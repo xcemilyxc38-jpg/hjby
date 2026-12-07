@@ -3,204 +3,195 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>黄金国际交易平台 - 移动端</title>
+  <title>GCEXBIT - 国际黄金交易平台</title>
   <script src="https://tailwindcss.com"></script>
   <style>
-    body {
-      background-color: #121417;
-      color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-    /* 隐藏滚动条 */
-    ::-webkit-scrollbar { display: none; }
+    body { background-color: #121417; color: #fff; font-family: -apple-system, sans-serif; }
   </style>
 </head>
-<body class="max-w-md mx-auto min-h-screen flex flex-col justify-between relative pb-20 shadow-2xl border-x border-slate-800/60">
+<body class="max-w-md mx-auto min-h-screen flex flex-col justify-between pb-20 border-x border-slate-800">
 
-  <!-- 1. 顶部栏（还原截图顶部布局） -->
+  <!-- 顶部栏 -->
   <header class="sticky top-0 z-30 bg-[#121417]/95 backdrop-blur px-4 py-3 flex items-center justify-between border-b border-white/5">
-    <!-- 左侧客服图标 -->
-    <button onclick="alert('正在接入 7×24 小时专属黄金客服...')" class="w-9 h-9 rounded-lg border border-blue-500/40 bg-blue-500/10 flex items-center justify-center text-blue-400">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-6a9 9 0 0118 0v6M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"/>
-      </svg>
-    </button>
-
-    <!-- 居中品牌 Logo -->
-    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center font-black text-xl tracking-tighter shadow-lg shadow-blue-500/20">
-      G
-    </div>
-
-    <!-- 右侧充值按钮 + 搜索 -->
-    <div class="flex items-center gap-2.5">
-      <button onclick="openDepositModal()" class="bg-[#1d6ff2] hover:bg-blue-500 active:scale-95 transition text-white text-sm font-medium px-4 py-1.5 rounded-lg shadow">
-        充值
-      </button>
-      <button onclick="alert('当前平台仅开放黄金相关合约交易')" class="w-9 h-9 rounded-lg border border-white/15 flex items-center justify-center text-slate-300">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M16.65 10.825a5.825 5.825 0 11-11.65 0 5.825 5.825 0 0111.65 0z"/>
-        </svg>
-      </button>
+    <button onclick="alert('客服在线：7×24小时为您服务')" class="w-9 h-9 rounded-lg border border-blue-500/40 bg-blue-500/10 flex items-center justify-center text-blue-400">🎧</button>
+    <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center font-black text-xl">G</div>
+    <div class="flex items-center gap-2">
+      <button onclick="document.getElementById('depositModal').classList.remove('hidden')" class="bg-[#1d6ff2] text-white text-sm font-medium px-4 py-1.5 rounded-lg">充值</button>
     </div>
   </header>
 
-  <!-- 2. 主体内容区域 -->
   <main class="flex-1 px-4 pt-3">
-
-    <!-- 页面 A：行情列表视图（默认首页，高度还原截图） -->
+    <!-- 1. 行情列表 -->
     <section id="view-market">
-      <!-- 分类胶囊标签 -->
-      <div class="flex items-center gap-3 mb-4">
-        <button onclick="filterTab('all', this)" class="tab-pill bg-[#1d6ff2] text-white text-sm font-medium px-5 py-1.5 rounded-full transition">
-          热门黄金
-        </button>
-        <button onclick="filterTab('spot', this)" class="tab-pill bg-[#1e2229] text-slate-300 text-sm font-medium px-5 py-1.5 rounded-full transition">
-          现货贵金属
-        </button>
+      <div class="flex gap-3 mb-4">
+        <span class="bg-[#1d6ff2] text-white text-sm px-5 py-1.5 rounded-full">热门黄金</span>
+        <span class="bg-[#1e2229] text-slate-300 text-sm px-5 py-1.5 rounded-full">现货贵金属</span>
       </div>
-
-      <!-- 表头 -->
-      <div class="grid grid-cols-12 text-xs text-slate-400 pb-2.5 border-b border-white/5">
+      <div class="grid grid-cols-12 text-xs text-slate-400 pb-2 border-b border-white/5">
         <div class="col-span-5">名称</div>
-        <div class="col-span-4 text-left">最新价格</div>
+        <div class="col-span-4">最新价格</div>
         <div class="col-span-3 text-right">涨跌幅</div>
       </div>
-
-      <!-- 纯黄金品种列表容器 -->
-      <div id="goldListContainer" class="divide-y divide-white/5">
-        <!-- JS 动态渲染每一行：图标 + 名称 + 价格/涨跌幅 + 迷你折线图 -->
-      </div>
+      <div id="marketList" class="divide-y divide-white/5"></div>
     </section>
 
-    <!-- 页面 B：交易下单视图（点击底部中间“交易”或点击某行黄金进入） -->
+    <!-- 2. 交易下单 -->
     <section id="view-trade" class="hidden space-y-4">
-      <div class="bg-[#1a1d24] rounded-xl p-4 border border-white/5">
-        <div class="flex justify-between items-center mb-3">
+      <div class="bg-[#1a1d24] rounded-xl p-4 border border-white/5 space-y-4">
+        <div class="flex justify-between items-center">
           <div>
-            <div class="text-xs text-slate-400">当前交易品种</div>
-            <div id="tradeSymbolTitle" class="text-lg font-bold text-amber-400">XAU/USDT 现货黄金</div>
+            <div class="text-xs text-slate-400">交易品种</div>
+            <div id="tradeTitle" class="text-lg font-bold text-amber-400">XAU/USDT</div>
           </div>
-          <div class="text-right">
-            <div id="tradeLivePrice" class="text-xl font-bold text-emerald-400">2,652.40</div>
-            <div id="tradeLiveChange" class="text-xs text-emerald-400">+0.85%</div>
-          </div>
+          <div id="tradePrice" class="text-xl font-bold text-[#0ecb81]">2652.40</div>
         </div>
-
-        <!-- 账户余额栏 -->
-        <div class="flex justify-between text-xs bg-black/30 rounded-lg px-3 py-2 text-slate-300 mb-4">
-          <span>可用余额: <strong id="walletBalance" class="text-white">10,000.00 USDT</strong></span>
+        <div class="flex justify-between text-xs bg-black/30 rounded-lg px-3 py-2">
+          <span>可用余额: <strong id="userBalance" class="text-white">0.00</strong> USDT</span>
           <span>杠杆: <strong class="text-amber-400">100X</strong></span>
         </div>
-
-        <!-- 手数输入 -->
-        <div class="mb-4">
-          <label class="block text-xs text-slate-400 mb-1.5">购买数量 (手 / Lots)</label>
-          <div class="grid grid-cols-4 gap-2 mb-2">
-            <button onclick="setLots(0.01)" class="bg-[#252932] py-1.5 rounded text-xs hover:bg-blue-600">0.01手</button>
-            <button onclick="setLots(0.1)" class="bg-[#252932] py-1.5 rounded text-xs hover:bg-blue-600">0.10手</button>
-            <button onclick="setLots(0.5)" class="bg-[#252932] py-1.5 rounded text-xs hover:bg-blue-600">0.50手</button>
-            <button onclick="setLots(1.0)" class="bg-[#252932] py-1.5 rounded text-xs hover:bg-blue-600">1.00手</button>
-          </div>
-          <input id="orderLots" type="number" step="0.01" min="0.01" value="0.10"
-                 class="w-full bg-[#121417] border border-white/10 rounded-lg px-3 py-2.5 text-white font-bold focus:outline-none focus:border-blue-500" />
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">交易手数 (Lots)</label>
+          <input id="lotsInput" type="number" step="0.01" value="0.10" class="w-full bg-[#121417] border border-white/10 rounded-lg px-3 py-2 text-white font-bold" />
         </div>
-
-        <!-- 买入 / 卖出大按钮 -->
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="createOrder('BUY')" class="bg-[#0ecb81] active:scale-95 transition text-slate-950 font-bold py-3 rounded-xl">
-            买入做多 (看涨)
-          </button>
-          <button onclick="createOrder('SELL')" class="bg-[#f6465d] active:scale-95 transition text-white font-bold py-3 rounded-xl">
-            卖出做空 (看跌)
-          </button>
+          <button onclick="submitOrder('BUY')" class="bg-[#0ecb81] text-slate-950 font-bold py-3 rounded-xl">买入做多</button>
+          <button onclick="submitOrder('SELL')" class="bg-[#f6465d] text-white font-bold py-3 rounded-xl">卖出做空</button>
         </div>
       </div>
     </section>
 
-    <!-- 页面 C：持仓订单视图 -->
+    <!-- 3. 订单持仓 -->
     <section id="view-orders" class="hidden space-y-3">
-      <div class="flex justify-between items-center">
-        <h2 class="text-base font-bold">当前黄金持仓</h2>
-        <span class="text-xs text-slate-400">浮动总盈亏: <strong id="totalFloatingPnl" class="text-white">0.00</strong></span>
-      </div>
-      <div id="mobileOrdersList" class="space-y-3">
-        <!-- 动态渲染持仓卡片 -->
-      </div>
+      <h2 class="text-base font-bold">我的订单</h2>
+      <div id="ordersList" class="space-y-3"></div>
     </section>
-
   </main>
 
-  <!-- 3. 底部固定导航栏（1:1 还原截图底部 5 个图标与居中悬浮按钮） -->
-  <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#181b20] border-t border-white/10 px-2 py-1.5 flex items-center justify-around z-40">
-    <button onclick="switchTab('market')" id="nav-market" class="nav-btn flex flex-col items-center text-blue-500 text-[11px] gap-1 w-14">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-      </svg>
-      <span>行情</span>
-    </button>
-
-    <button onclick="switchTab('orders')" id="nav-orders" class="nav-btn flex flex-col items-center text-slate-400 text-[11px] gap-1 w-14">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-      </svg>
-      <span>订单</span>
-    </button>
-
-    <!-- 居中悬浮双箭头交易按钮 -->
-    <button onclick="switchTab('trade')" class="relative -top-3 w-12 h-12 rounded-full bg-gradient-to-b from-slate-600 to-slate-800 border-4 border-[#121417] flex items-center justify-center text-white shadow-lg active:scale-95 transition">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
-      </svg>
-    </button>
-
-    <button onclick="switchTab('trade')" class="nav-btn flex flex-col items-center text-slate-400 text-[11px] gap-1 w-14">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-      </svg>
-      <span>期权</span>
-    </button>
-
-    <button onclick="openDepositModal()" class="nav-btn flex flex-col items-center text-slate-400 text-[11px] gap-1 w-14">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-      </svg>
-      <span>我的</span>
-    </button>
+  <!-- 底部导航栏 -->
+  <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#181b20] border-t border-white/10 py-2 flex justify-around items-center z-40 text-xs">
+    <button onclick="switchTab('market')" class="text-blue-500 flex flex-col items-center"><span>📈</span><span>行情</span></button>
+    <button onclick="switchTab('orders')" class="text-slate-400 flex flex-col items-center"><span>📋</span><span>订单</span></button>
+    <button onclick="switchTab('trade')" class="relative -top-3 w-12 h-12 rounded-full bg-slate-700 border-4 border-[#121417] flex items-center justify-center text-white text-lg">⇄</button>
+    <button onclick="switchTab('trade')" class="text-slate-400 flex flex-col items-center"><span>⏱</span><span>期权</span></button>
+    <button onclick="document.getElementById('depositModal').classList.remove('hidden')" class="text-slate-400 flex flex-col items-center"><span>👤</span><span>我的</span></button>
   </nav>
 
-  <!-- 充值弹窗 -->
-  <div id="depositModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-    <div class="bg-[#1e2229] w-full max-w-xs rounded-2xl p-5 border border-white/10 space-y-4">
-      <h3 class="text-base font-bold text-center">快捷充值 (USDT)</h3>
-      <input id="depositAmount" type="number" value="5000" class="w-full bg-[#121417] border border-white/10 rounded-lg px-3 py-2 text-center text-lg font-bold text-amber-400" />
-      <div class="grid grid-cols-2 gap-2">
-        <button onclick="closeDepositModal()" class="bg-slate-700 py-2 rounded-lg text-sm">取消</button>
-        <button onclick="confirmDeposit()" class="bg-[#1d6ff2] py-2 rounded-lg text-sm font-bold">确认到账</button>
+  <!-- 充值申请弹窗 -->
+  <div id="depositModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#1e2229] w-full max-w-xs rounded-2xl p-5 border border-white/10 space-y-3">
+      <h3 class="font-bold text-center">USDT 充值申请</h3>
+      <p class="text-xs text-slate-400 text-center">提交后需在管理后台点击“审核通过”到账</p>
+      <input id="depAmount" type="number" value="2000" placeholder="充值金额" class="w-full bg-[#121417] border border-white/10 rounded-lg px-3 py-2 text-center font-bold text-amber-400" />
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button onclick="document.getElementById('depositModal').classList.add('hidden')" class="bg-slate-700 py-2 rounded-lg text-sm">取消</button>
+        <button onclick="submitDeposit()" class="bg-[#1d6ff2] py-2 rounded-lg text-sm font-bold">提交申请</button>
       </div>
     </div>
   </div>
 
   <script>
-    // 纯黄金交易对配置（保留截图中的金色圆形图标风格 + 历史价格点用于绘制迷你折线图）
-    const goldPairs = [
-      {
-        id: 'XAUUSDT',
-        symbol: 'XAU/USDT',
-        sub: '现货黄金',
-        price: 2652.40,
-        open: 2681.90,
-        contractSize: 100,
-        history: [2685, 2682, 2680, 2678, 2670, 2658, 2654, 2652.4]
-      },
-      {
-        id: 'XAUUSD',
-        symbol: 'XAU/USD',
-        sub: '伦敦金现',
-        price: 2651.85,
-        open: 2642.10,
-        contractSize: 100,
-        history: [2640, 2642, 2645, 2644, 2648, 2650, 2651, 2651.85]
-      },
-      {
-        id: 'PAXGUSDT',
+    let market = {};
+    let currentSymbol = 'XAUUSDT';
+    let orders = [];
+
+    function sparkline(arr, isUp) {
+      const min = Math.min(...arr), max = Math.max(...arr), range = max - min || 1;
+      const pts = arr.map((v, i) => `${(i / (arr.length - 1)) * 80},${28 - ((v - min) / range) * 24}`).join(' ');
+      return `<svg width="80" height="30"><polyline fill="none" stroke="${isUp ? '#0ecb81' : '#f6465d'}" stroke-width="2" points="${pts}"/></svg>`;
+    }
+
+    async function loadUserData() {
+      const res = await fetch('/api/user/info');
+      const data = await res.json();
+      market = data.market;
+      orders = data.orders;
+      document.getElementById('userBalance').innerText = data.user.balance.toFixed(2);
+      render();
+    }
+
+    const ws = new WebSocket(`ws://${location.host}`);
+    ws.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      if (msg.type === 'MARKET') { market = msg.data; render(); }
+    };
+
+    function render() {
+      const list = document.getElementById('marketList');
+      list.innerHTML = Object.values(market).map(item => {
+        const pct = ((item.price - item.open) / item.open) * 100;
+        const isUp = pct >= 0;
+        return `
+          <div onclick="selectSymbol('${item.id}')" class="grid grid-cols-12 items-center py-4 cursor-pointer">
+            <div class="col-span-5 flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-amber-500/20 border border-amber-400 text-amber-400 flex items-center justify-center font-bold text-xs">Au</div>
+              <div><div class="font-bold text-sm">${item.symbol}</div><div class="text-xs text-slate-500">${item.name}</div></div>
+            </div>
+            <div class="col-span-4">
+              <div class="font-bold text-sm">${item.price.toFixed(2)}</div>
+              <div class="text-xs ${isUp ? 'text-[#0ecb81]' : 'text-[#f6465d]'}">${isUp ? '+' : ''}${pct.toFixed(2)}%</div>
+            </div>
+            <div class="col-span-3 flex justify-end">${sparkline(item.history, isUp)}</div>
+          </div>`;
+      }).join('');
+
+      if (market[currentSymbol]) {
+        document.getElementById('tradeTitle').innerText = market[currentSymbol].symbol;
+        document.getElementById('tradePrice').innerText = market[currentSymbol].price.toFixed(2);
+      }
+
+      document.getElementById('ordersList').innerHTML = orders.map(o => {
+        const asset = market[o.symbolId];
+        let pnl = o.pnl || 0;
+        if (o.status === '持仓中' && asset) {
+          const diff = o.side === 'BUY' ? (asset.price - o.openPrice) : (o.openPrice - asset.price);
+          pnl = diff * asset.contractSize * o.lots;
+        }
+        return `
+          <div class="bg-[#1a1d24] p-3.5 rounded-xl border border-white/5 space-y-2 text-xs">
+            <div class="flex justify-between font-bold">
+              <span>${o.symbol} (${o.side === 'BUY' ? '做多' : '做空'}) · ${o.status}</span>
+              <span class="${pnl >= 0 ? 'text-[#0ecb81]' : 'text-[#f6465d]'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)} USDT</span>
+            </div>
+            <div class="flex justify-between text-slate-400">
+              <span>开仓价: ${o.openPrice}</span><span>手数: ${o.lots}</span>
+              ${o.status === '持仓中' ? `<button onclick="closeOrder(${o.id})" class="bg-blue-600 text-white px-2.5 py-1 rounded">平仓</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function switchTab(t) {
+      ['market', 'trade', 'orders'].forEach(id => document.getElementById('view-' + id).classList.add('hidden'));
+      document.getElementById('view-' + t).classList.remove('hidden');
+      loadUserData();
+    }
+
+    function selectSymbol(id) { currentSymbol = id; switchTab('trade'); }
+
+    async function submitOrder(side) {
+      const lots = parseFloat(document.getElementById('lotsInput').value);
+      const res = await fetch('/api/user/order', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ symbolId: currentSymbol, side, lots })
+      });
+      const data = await res.json();
+      if (data.error) alert(data.error);
+      else switchTab('orders');
+    }
+
+    async function closeOrder(orderId) {
+      await fetch('/api/user/close', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId })
+      });
+      loadUserData();
+    }
+
+    async function submitDeposit() {
+      const amount = parseFloat(document.getElementById('depAmount').value);
+      const res = await fetch('/api/user/deposit', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount })
+      });
+      const data = await res.json();
+      alert(data.message || data.error);
